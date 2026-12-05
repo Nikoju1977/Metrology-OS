@@ -22,6 +22,10 @@ jobs:
           node --check workflows/bwip-js-min.js
           node --check workflows/inspection.js
           node --check workflows/inspection-ui.js
+          node --check workflows/quality.js
+          node --check workflows/quality-archive.js
+          node --check workflows/quality-ui.js
+          node tests/quality.test.cjs
           node tests/inspection.test.cjs
           node tests/workflows.test.cjs
           node tests/metrology.test.cjs
