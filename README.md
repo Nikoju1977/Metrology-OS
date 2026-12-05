@@ -225,3 +225,18 @@ Le panneau **Laboratoire connecté** dans Exploitation & instruments prend en ch
 Sources techniques : [ISO 286-1](https://www.iso.org/fr/standard/45975.html), [Web Serial](https://developer.mozilla.org/en-US/docs/Web/API/Web_Serial_API), [Web Bluetooth](https://developer.mozilla.org/en-US/docs/Web/API/Web_Bluetooth_API). Les connexions nécessitent un navigateur compatible et HTTPS/localhost ; la compatibilité n'est pas universelle, notamment sur iOS. Le mode manuel reste disponible.
 
 Tests : `node tests/inspection.test.cjs` (32 assertions de référence). Qualification navigateur, appareils physiques et conformité normative non effectuées. Utiliser des données fictives jusqu'à qualification.
+
+## Engineering Pro — SPC, géométrie et rapports
+
+Dans Exploitation & instruments, le panneau Engineering Pro accepte les mesures saisies par l'utilisateur (aucune mesure simulée préchargée).
+- Cartes I-MR exploratoires et surveillance avec référence historique séparée, limites à trois sigma estimées par étendue mobile de deux observations (d2 = 1,128 ; D4 = 3,267). Signal hors limites uniquement, pas de tests de séries complémentaires ; évaluer stabilité, autocorrélation et représentativité avant exploitation.
+- Plan orthogonal ajusté par moindres carrés sur coordonnées XYZ et cercle ajusté algébriquement sur XY, avec étendue des résidus. Ces indicateurs ne sont ni des évaluations de zone minimale GPS/GD&T, ni des décisions de conformité. Pas de calcul de cylindricité ni import CAD.
+- Tendance linéaire descriptive de dérive, sans prédiction qualifiée ni changement d'échéance.
+- Rapport imprimable/JSON avec données d'entrée, méthode, résultat, équipement, lot, opérateur déclaré et référence de plan. Certificat PDF facultatif : empreinte du fichier, sans extraction ni vérification du contenu.
+- Vérification SHA-256 du rapport ; un tiers capable de modifier le rapport et son empreinte peut contourner ce contrôle. Ce n'est pas une signature numérique, une identité authentifiée ou un journal immuable.
+- Export des rapports chiffré AES-256-GCM, sel et IV aléatoires, dérivation PBKDF2-SHA256 (600 000 itérations), mot de passe de 12 caractères minimum. HTTPS/localhost requis ; le stockage local courant demeure non chiffré. L'ouverture de l'archive vérifie les empreintes et produit un fichier déchiffré sans écraser le registre. Aucun secret ni donnée envoyé à un serveur.
+- Tests : `node tests/quality.test.cjs` sous Node 22. 22 assertions numériques exécutées avec adaptateur JS ; 7 assertions cryptographiques supplémentaires dans la CI Node. Qualification navigateur, validation indépendante et essais physiques non effectués.
+
+Références : [NIST Individuals Control Charts](https://itl.nist.gov/div898/handbook/pmc/section3/pmc322.htm), [NIST Reference Algorithms for Coordinate Metrology](https://www.nist.gov/publications/reference-algorithms-chebyshev-and-one-sided-data-fitting-coordinate-metrology). Les critères géométriques de ce module ne revendiquent pas l'implémentation des algorithmes de référence NIST.
+
+Restent à développer/qualifier : import DXF/STEP et certificats PDF, zone minimale, cylindricité, authentification et base de données multi-utilisateur, audit protégé, assistant IA local spécialisé. Ne pas utiliser pour libération industrielle avant qualification.
