@@ -20,5 +20,8 @@ jobs:
           node --check workflows/ui.js
           node --check workflows/sensors.js
           node --check workflows/bwip-js-min.js
+          node --check workflows/inspection.js
+          node --check workflows/inspection-ui.js
+          node tests/inspection.test.cjs
           node tests/workflows.test.cjs
           node tests/metrology.test.cjs
