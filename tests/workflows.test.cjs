@@ -1,0 +1,15 @@
+'use strict';
+const assert=require('node:assert/strict');
+const W=require('../workflows/core.js'),T=require('../workflows/tools.js'),E=require('../workflows/engineering.js');
+let count=0;const eq=(a,b)=>{assert.deepEqual(a,b);count++},near=(a,b)=>{assert.ok(Math.abs(a-b)<1e-8, a+' != '+b);count++},bad=f=>{assert.throws(f);count++};
+const today='2026-12-05',assets=[{id:'A',name:'Pied',status:'En service',due:'2026-12-31'},{id:'B',status:'Quarantaine',due:'2026-12-31'},{id:'C',status:'En service',due:'2026-12-04'},{id:'D',status:'En service',due:''}];
+let s=W.empty(),seq=0;const act=(kind,extra={})=>W.apply(s,{kind,actor:'Test',assetId:'A',...extra},assets,today,'E'+(++seq),today+'T00:00:00Z');
+s=act('reserve',{start:today,end:'2026-12-10',purpose:'Essai'});eq(s.reservations.length,1);bad(()=>act('reserve',{start:'2026-12-10',end:'2026-12-11',purpose:'Essai'}));bad(()=>act('reserve',{start:today,end:'2027-01-01',purpose:'Essai'}));bad(()=>act('out',{assetId:'B',end:today,purpose:'Test'}));bad(()=>act('out',{assetId:'C',end:today,purpose:'Test'}));bad(()=>act('out',{assetId:'D',end:today,purpose:'Test'}));
+s=act('out',{end:'2026-12-10',purpose:'Test'});bad(()=>act('out',{end:today,purpose:'Test'}));s=act('in',{purpose:'Retour intact'});bad(()=>act('in',{purpose:'Retour'}));s=act('cancel',{ref:s.reservations[0].id});eq(s.reservations[0].status,'cancelled');
+s=act('cost',{date:today,amount:'12,34',purpose:'Étalonnage'});s=act('cost',{date:today,amount:'0.06',purpose:'Transport'});eq(W.indicators(s,assets,today).monthCents,1240);eq(W.indicators(s,assets,today).overdue.length,1);eq(W.indicators(s,assets,today).unknown,['D']);bad(()=>W.cents('-1'));bad(()=>W.date('2026-02-30'));
+s=act('lab',{name:'Lab',email:'lab@example.test',scope:'Longueur'});const report={labId:s.labs[0].id,number:'C1',date:today,notes:'Référence'};s=act('report',report);bad(()=>act('report',report));s=act('review',{ref:s.reports[0].id,decision:'accepted',purpose:'Revue'});eq(s.reports[0].status,'accepted');bad(()=>act('review',{ref:s.reports[0].id,decision:'accepted',purpose:'Revue'}));eq(assets[0].status,'En service');
+near(T.stats([1,2,3]).s,1);near(T.stats([1,2,3]).mean,2);near(T.convert(1,'in','mm'),25.4);near(T.convert(32,'F','C'),0);bad(()=>T.convert(1,'mm','kg'));bad(()=>T.convert(-1,'K','C'));near(T.resolution(12),Math.sqrt(12));near(T.capability([1,2,3],-1,5).pp,1);bad(()=>T.capability([1,1],0,2));near(T.rr([[[1,1],[2,2]],[[1,1],[2,2]]],1).grr,0);bad(()=>T.rr([[[1,2]],[[1,2]]],1));
+const fixtures={stress:[{F:100,A:10},10],elongation:[{F:100,L:100,A:10,E:1000},1],beam:[{F:48,L:10,E:100,I:10},1],inertia:[{b:12,h:2},8],thermal:[{L:1000,a:.00001,dT:100},1],torque:[{F:10,r:2},20],power:[{M:1,rpm:60},2*Math.PI],pressure:[{F:100,A:10},10],flow:[{d:10,v:1},1.5*Math.PI],ohm:[{U:12,R:6},2],electric:[{U:12,I:2},24],joule:[{I:2,R:3,t:4},48],rc:[{R:1000,C:1000},1],density:[{m:1,V:1},1000],uncert:[{u1:3,u2:4,k:2},10]};
+for(const [id,[args,expected]] of Object.entries(fixtures))near(E.calculate(id,args),expected);
+bad(()=>E.calculate('stress',{F:1,A:0}));bad(()=>E.calculate('uncert',{u1:-1,u2:1,k:2}));
+console.log(count+' assertions passed');
