@@ -210,3 +210,18 @@ node tests/workflows.test.cjs
 node tests/metrology.test.cjs
 ```
 46 assertions des nouveaux moteurs ont réussi dans un environnement JavaScript avec adaptateur d'assertions ; les scripts sont syntaxiquement analysables. GitHub Actions doit confirmer leur exécution Node. Les parcours UI, l'impression, la lecture physique des codes, les capteurs, le SMTP et les règles de décision restent à valider indépendamment. Stockage local sans authentification ni protection multi-utilisateur ; pas de libération industrielle ou de certification automatique.
+
+## Laboratoire connecté — inspection dimensionnelle
+
+Le panneau **Laboratoire connecté** dans Exploitation & instruments prend en charge 16 familles de mesure : pied à coulisse, micromètre, comparateur, MMT (valeurs simples), rugosimètre, luxmètre, thermomètre, hygromètre, multimètre, manomètre, dynamomètre, couplemètre, vibromètre, sonomètre, balance, inclinomètre. Sélectionner l'équipement du parc, l'unité, l'opérateur et la référence de configuration/certificat. Les acquisitions restent non revues.
+
+- Saisie manuelle ou clavier HID terminée par Entrée.
+- Web Serial, 8N1 sans contrôle de flux, débit réglable, appareils USB/série compatibles. Web Bluetooth LE, UUID service et caractéristique de notifications selon documentation du fabricant.
+- Protocole ASCII : une valeur décimale signée (9 chiffres entiers et 6 décimales au maximum), optionnellement suivie d'un espace et de l'unité exacte, terminée par CR/LF. Trames propriétaires/binaires non prises en charge. La configuration de mesure est figée pendant une connexion. Aucun pilote universel ni connexion matérielle qualifiée.
+- Journal brut local, 10 000 enregistrements, export JSON. Pas d'authentification, d'audit immuable ni transfert automatique vers une décision d'étalonnage.
+- Calculs exacts décimaux : limites, jeu/serrage/transition, décision interne avec incertitude élargie, chaîne de cotes au pire cas, étendue des indications échantillonnées.
+- Écarts ISO 286 à saisir depuis une source autorisée ou un plan approuvé ; pas de reproduction des tables normatives. L'étendue du comparateur ne constitue pas un calcul de zone de tolérance GPS/GD&T, de circularité ou de planéité.
+
+Sources techniques : [ISO 286-1](https://www.iso.org/fr/standard/45975.html), [Web Serial](https://developer.mozilla.org/en-US/docs/Web/API/Web_Serial_API), [Web Bluetooth](https://developer.mozilla.org/en-US/docs/Web/API/Web_Bluetooth_API). Les connexions nécessitent un navigateur compatible et HTTPS/localhost ; la compatibilité n'est pas universelle, notamment sur iOS. Le mode manuel reste disponible.
+
+Tests : `node tests/inspection.test.cjs` (32 assertions de référence). Qualification navigateur, appareils physiques et conformité normative non effectuées. Utiliser des données fictives jusqu'à qualification.
