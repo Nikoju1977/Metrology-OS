@@ -20,5 +20,5 @@ bad(()=>C.parseLine('12.3 in','mm'));bad(()=>C.parseLine('12.3456789','mm'));bad
 let lines=[];const feed=C.lineBuffer(s=>lines.push(s));feed('12.');feed('3 mm\r\n4');feed('.2 mm\n');feed('9'.repeat(201)+'\n');feed('7\n');eq(lines,['12.3 mm','4.2 mm','7']);
 const a={id:'M1',assetId:'EQ-1',kind:'caliper',unit:'mm',raw:'12.3 mm',source:'serial',operator:'Test',reference:'CERT-1',at:'2026-12-05T00:00:00Z'};
 eq(C.record(a).value,'12.3');eq(C.record(a).status,'non revu');bad(()=>C.record({...a,kind:'lux'}));bad(()=>C.record({...a,reference:''}));bad(()=>C.record({...a,source:'fake'}));bad(()=>C.record({...a,kind:'toString'}));bad(()=>C.record({...a,at:'invalid'}));
-eq(Object.keys(C.types).length,15);
+eq(Object.keys(C.types).length,16);
 console.log(count+' assertions inspection passed');
