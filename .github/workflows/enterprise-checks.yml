@@ -25,6 +25,10 @@ jobs:
           node --check workflows/quality.js
           node --check workflows/quality-archive.js
           node --check workflows/quality-ui.js
+          node --check workflows/intelligence.js
+          node --check workflows/local-ai.js
+          node --check workflows/intelligence-ui.js
+          node tests/intelligence.test.cjs
           node tests/quality.test.cjs
           node tests/inspection.test.cjs
           node tests/workflows.test.cjs
