@@ -1,0 +1,10 @@
+'use strict';
+const assert=require('node:assert/strict'),Q=require('../workflows/quality.js'),A=require('../workflows/quality-archive.js');
+let n=0;const eq=(a,b)=>{assert.deepEqual(a,b);n++},near=(a,b)=>{assert.ok(Math.abs(a-b)<1e-8,a+' != '+b);n++},bad=f=>{assert.throws(f);n++};
+const i=Q.imr([1,2,3,4,5]);near(i.individuals.center,3);near(i.movingRange.center,1);near(i.individuals.upper,3+3/1.128);near(i.movingRange.upper,3.267);
+eq(Q.monitor([1,2,3,4,5],[3,12]).individuals.signals,[2]);eq(Q.monitor([1,2,3,4,5],[3,12]).movingRange.signals,[2]);bad(()=>Q.imr([1,1,1,1,1]));bad(()=>Q.imr([1,2]));bad(()=>Q.imr([1,2,3,4,NaN]));
+const p=Q.plane([[0,0,0],[1,0,1],[0,1,1],[1,1,2]]);near(p.deviation,0);near(Math.abs(p.normal[0]),1/Math.sqrt(3));near(Math.abs(p.normal[1]),1/Math.sqrt(3));near(Math.abs(p.normal[2]),1/Math.sqrt(3));
+near(Q.plane([[0,0,1],[0,0,-1],[10,0,0],[-10,0,0],[0,10,0],[0,-10,0]]).deviation,2);bad(()=>Q.plane([[0,0,0],[1,1,1],[2,2,2]]));
+const c=Q.circle([[12,20],[10,22],[8,20],[10,18]]);near(c.center[0],10);near(c.center[1],20);near(c.radius,2);near(c.deviation,0);bad(()=>Q.circle([[1,1],[2,2],[3,3]]));
+near(Q.maintenance([{day:0,value:1},{day:2,value:5},{day:4,value:9}]).slopePerDay,2);bad(()=>Q.maintenance([{day:0,value:1},{day:0,value:5},{day:4,value:9}]));
+(async()=>{const r={schema:'inspection-v1',id:'test',result:1};const e=await A.seal(r);eq(await A.verify(e),r);eq(await A.digest('abc'),'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');await assert.rejects(A.verify({...e,payload:e.payload.replace('"result":1','"result":2')}));n++;const p='long-test-password',b=await A.encrypt(r,p);eq(await A.decrypt(b,p),r);await assert.rejects(A.decrypt(b,'wrong-password-123'));n++;await assert.rejects(A.decrypt({...b,ciphertext:(b.ciphertext[0]==='0'?'1':'0')+b.ciphertext.slice(1)},p));n++;await assert.rejects(A.encrypt(r,'short'));n++;console.log(n+' quality assertions passed')})().catch(e=>{console.error(e);process.exitCode=1});
