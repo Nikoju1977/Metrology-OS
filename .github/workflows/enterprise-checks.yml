@@ -1,0 +1,24 @@
+name: Enterprise workflow checks
+on:
+  pull_request:
+  push:
+    branches: [main, feature/enterprise-workflows]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check workflows/core.js
+          node --check workflows/tools.js
+          node --check workflows/engineering.js
+          node --check workflows/ui.js
+          node --check workflows/sensors.js
+          node --check workflows/bwip-js-min.js
+          node tests/workflows.test.cjs
+          node tests/metrology.test.cjs

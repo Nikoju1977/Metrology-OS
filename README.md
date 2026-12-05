@@ -182,3 +182,31 @@ No new runtime, security, clinical or industrial validation was performed during
 [Correctif précision](https://github.com/Nikoju1977/Metrology-OS/commit/c2a25d0f5a841868c1fa7eab1173fb45db11d6ec) : le moteur calcule désormais la différence décimale exacte avant sa conversion en nombre JavaScript, limitant l'annulation numérique des valeurs proches. Les entrées non nulles devenant zéro par sous-dépassement et les résultats non représentables sont refusés. Le budget RSS indépendant utilise une accumulation hypot et un plafond de 10 000 composantes ; aucun modèle de covariance n'est implémenté. Les valeurs affichées restent arrondies par fmt.
 
 [Test des fonctions de production](tests/metrology.test.cjs), exécuté par la CI : cas frontières, référence entière indépendante de 6 561 combinaisons, composantes normales/rectangulaires/triangulaires/directes, sensibilité nulle ou négative, entrées invalides. Exécution locale depuis la racine : `node tests/metrology.test.cjs`. Le [run de qualification](https://github.com/Nikoju1977/Metrology-OS/actions/runs/45705919795) doit être contrôlé avant de revendiquer la réussite. Ce test extrait les fonctions JavaScript réellement utilisées par la page ; il ne qualifie pas l'interface, la traçabilité physique, les certificats ou l'accréditation. La règle de décision reste un choix interne à approuver avant usage métier.
+
+## Extension exploitation, instruments et ingénierie (branche enterprise)
+
+Le menu **Exploitation & instruments** ajoute :
+
+- Recherche du parc et consultation de la fiche existante ; réservations avec contrôle des chevauchements, sorties/réceptions, refus des sorties pour équipement échu, en quarantaine ou à échéance inconnue.
+- Bons d'expédition/réception et étiquettes Code 128 et Data Matrix imprimables. Lecture via scanner configuré en clavier ; pas de décodeur caméra universel. Générateur bwip-js v4.6.0 embarqué localement avec [notice de licence](workflows/bwip-js-LICENSE.txt).
+- Registre des dépenses mensuelles/annuelles en centimes entiers, échéances, rapports à revoir et retours en retard ; export JSON.
+- Annuaire des laboratoires, demande par courriel, saisie des métadonnées des certificats externes, revue humaine, journal par équipement. Pas de connecteur de laboratoire ni import automatique PDF qualifié.
+- Registre de preuves pour ISO 9001, ISO 10012, EN 9100, ISO 13485, ISO/IEC 17025, ISO 15189, IATF 16949 : édition et clause à identifier, preuve et revue. Ne démontre pas la conformité aux normes.
+- Répétabilité, conversions, résolution, Pp/Ppk (écart-type global, non Cp/Cpk), R&R ANOVA croisé équilibré avec interaction, et 15 formules d'ingénierie avec unités et hypothèses.
+- Microphone Web Audio (dBFS RMS, moyenne énergétique indicative, maximum RMS, spectre, estimation SPL non pondérée après référence stable et traitements micro annoncés désactivés), accélération dynamique, inclinaison et chronomètre. HTTPS/localhost, permission et capteurs compatibles nécessaires. Pas de mesure IEC 61672 ni ISO 20816 qualifiée. Une calibration ponctuelle ne compense pas la réponse fréquentielle du microphone. Aucun enregistrement audio transmis.
+
+### Envoi périodique des indicateurs
+
+Exporter le registre depuis le menu vers un dossier local non partagé. Tester sans envoyer :
+```sh
+python3 workflows/send_kpi.py /chemin/prive/metrology-enterprise.json
+```
+Configurer localement METRO_SMTP_HOST, METRO_SMTP_PORT (465 par défaut), METRO_SMTP_USER, METRO_SMTP_PASSWORD, METRO_SMTP_FROM et METRO_SMTP_TO. Ajouter --send pour envoyer via SMTP SSL, puis programmer la commande via cron ou le Planificateur de tâches. Le script refuse un export daté d'un autre jour. L'export doit être actualisé avant l'exécution ; pas de synchronisation automatique avec le navigateur. Ne jamais déposer les exports ou secrets dans GitHub. Aucun compte SMTP n'est configuré par défaut.
+
+### Qualification
+
+```sh
+node tests/workflows.test.cjs
+node tests/metrology.test.cjs
+```
+46 assertions des nouveaux moteurs ont réussi dans un environnement JavaScript avec adaptateur d'assertions ; les scripts sont syntaxiquement analysables. GitHub Actions doit confirmer leur exécution Node. Les parcours UI, l'impression, la lecture physique des codes, les capteurs, le SMTP et les règles de décision restent à valider indépendamment. Stockage local sans authentification ni protection multi-utilisateur ; pas de libération industrielle ou de certification automatique.
